@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NF Style Music Video Creator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Inter:wght@300;400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 1px solid #222;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+        
+        .main-interface {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .controls-panel {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 25px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #222;
+        }
+        
+        .control-group:last-child {
+            border-bottom: none;
+        }
+        
+        .control-label {
+            display: block;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #888;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .file-upload {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #1a1a1a;
+            border: 2px dashed #333;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .file-upload:hover {
+            border-color: #555;
+            background: #222;
+            color: #999;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #222;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+            margin: 10px 0;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        
+        .range-value {
+            display: inline-block;
+            float: right;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .preset-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #ccc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .preset-btn:hover {
+            background: #2a2a2a;
+            border-color: #555;
+            color: #fff;
+        }
+        
+        .preset-btn.active {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+        
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+        
+        .action-btn:hover {
+            background: #ddd;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255,255,255,0.1);
+        }
+        
+        .action-btn.secondary {
+            background: transparent;
+            border: 1px solid #444;
+            color: #fff;
+        }
+        
+        .action-btn.secondary:hover {
+            background: #1a1a1a;
+            border-color: #666;
+        }
+        
+        .preview-area {
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16/9;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+        
+        #canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .timeline {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .timeline h3 {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+        
+        .playback-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #222;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .icon-btn:hover {
+            background: #333;
+            transform: scale(1.1);
+        }
+        
+        .icon-btn.play {
+            background: #fff;
+            color: #000;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #222;
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #fff;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #666;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .tips-section {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .tips-section h3 {
+            font-family: 'Oswald', sans-serif;
+            margin-bottom: 15px;
+            color: #fff;
+            letter-spacing: 0.05em;
+        }
+        
+        .tips-list {
+            list-style: none;
+            color: #888;
+            line-height: 1.8;
+        }
+        
+        .tips-list li {
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 8px;
+        }
+        
+        .tips-list li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #fff;
+        }
+        
+        .export-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 968px) {
+            .main-interface {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls-panel {
+                position: static;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .loading-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #333;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #fff;
+        }
+        
+        .checkbox-label {
+            color: #aaa;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Real Music Visualizer</h1>
+            <p class="subtitle">Create Cinematic NF-Style Music Videos</p>
+        </header>
+        
+        <div class="main-interface">
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label class="control-label">Upload Your Photo</label>
+                    <label for="imageInput" class="file-upload" id="dropZone">
+                        <span id="uploadText">Drop image here or click to browse</span>
+                    </label>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">Color Grade Presets</label>
+                    <button class="preset-btn active" onclick="applyPreset('nf')">NF Real Music (B&W)</button>
+                    <button class="preset-btn" onclick="applyPreset('mansion')">Mansion (Dark Teal)</button>
+                    <button class="preset-btn" onclick="applyPreset('search')">The Search (Desaturated)</button>
+                    <button class="preset-btn" onclick="applyPreset('hope')">Hope (Muted Warm)</button>
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">
+                        Grayscale
+                        <span class="range-value" id="grayVal">100%</span>
+                    </label>
+                    <input type="range" id="grayscale" min="0" max="100" value="100">
+                    
+                    <label class="control-label" style="margin-top: 15px;">
+                        Contrast
+                        <span class="range-value" id="contVal">120%</span>
+                    </label>
+                    <input type="range" id="contrast" min="50" max="200" value="120">
+                    
+                    <label class="control-label" style="margin-top: 15px;">
+                        Brightness
+                        <span class="range-value" id="brightVal">90%</span>
+                    </label>
+                    <input type="range" id="brightness" min="50" max="150" value="90">
+                    
+                    <label class="control-label" style="margin-top: 15px;">
+                        Blur (Atmospheric)
+                        <span class="range-value" id="blurVal">0px</span>
+                    </label>
+                    <input type="range" id="blur" min="0" max="10" value="0" step="0.5">
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">Animation Settings</label>
+                    <label class="control-label" style="font-size: 0.8rem; text-transform: none; color: #666;">
+                        Parallax Depth
+                        <span class="range-value" id="parallaxVal">50%</span>
+                    </label>
+                    <input type="range" id="parallax" min="0" max="100" value="50">
+                    
+                    <label class="control-label" style="font-size: 0.8rem; text-transform: none; color: #666; margin-top: 10px;">
+                        Zoom Speed
+                        <span class="range-value" id="zoomVal">1x</span>
+                    </label>
+                    <input type="range" id="zoomSpeed" min="0" max="30" value="10">
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="particles" checked>
+                        <label for="particles" class="checkbox-label">Atmospheric Particles</label>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="vignette" checked>
+                        <label for="vignette" class="checkbox-label">Cinematic Vignette</label>
+                    </div>
+                </div>
+                
+                <button class="action-btn" onclick="exportVideo()">Export Video Sequence</button>
+                <button class="action-btn secondary" onclick="saveFrame()">Save Current Frame</button>
+            </div>
+            
+            <div>
+                <div class="preview-area" id="previewContainer">
+                    <canvas id="canvas"></canvas>
+                    <div class="loading-overlay" id="loadingOverlay">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+                
+                <div class="timeline">
+                    <div class="timeline-header">
+                        <h3>Timeline Preview</h3>
+                        <div class="playback-controls">
+                            <button class="icon-btn" onclick="resetAnimation()" title="Reset">⏮</button>
+                            <button class="icon-btn play" id="playBtn" onclick="togglePlay()" title="Play/Pause">▶</button>
+                        </div>
+                    </div>
+                    <div class="progress-bar" onclick="seek(event)">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="time-display">
+                        <span id="currentTime">00:00</span>
+                        <span id="totalTime">00:15</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tips-section">
+            <h3>How to Use This For Your Music Video</h3>
+            <ul class="tips-list">
+                <li>Upload a high-quality photo of yourself (preferably against a simple background)</li>
+                <li>Use the "NF Real Music" preset for the authentic black & white look</li>
+                <li>Enable "Atmospheric Particles" for that moody, cinematic dust effect</li>
+                <li>Adjust parallax depth to create 2.5D movement from your still photo</li>
+                <li>Click "Export Video Sequence" to generate frames you can assemble in any video editor</li>
+                <li>Screen record the preview for real-time playback with your song</li>
+                <li>For best results, wear dark clothing and use dramatic lighting in your source photo</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('previewContainer');
+        
+        let currentImage = null;
+        let isPlaying = false;
+        let animationId = null;
+        let progress = 0;
+        let particles = [];
+        let mouseX = 0;
+        let mouseY = 0;
+        
+        // Set canvas size
+        function resizeCanvas() {
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Image upload handling
+        const imageInput = document.getElementById('imageInput');
+        const dropZone = document.getElementById('dropZone');
+        const uploadText = document.getElementById('uploadText');
+        
+        imageInput.addEventListener('change', handleImageUpload);
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '#fff';
+            dropZone.style.background = '#222';
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.borderColor = '#333';
+            dropZone.style.background = '#1a1a1a';
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '#333';
+            dropZone.style.background = '#1a1a1a';
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                loadImage(file);
+            }
+        });
+        
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (file) loadImage(file);
+        }
+        
+        function loadImage(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    currentImage = img;
+                    uploadText.textContent = file.name;
+                    initParticles();
+                    if (!isPlaying) togglePlay();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Particle system for atmospheric dust
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+            
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function initParticles() {
+            particles = [];
+            const count = document.getElementById('particles').checked ? 50 : 0;
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+        
+        // Main render function
+        function render() {
+            if (!currentImage) {
+                // Draw placeholder
+                ctx.fillStyle = '#0a0a0a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.strokeStyle = '#222';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([10, 10]);
+                ctx.strokeRect(50, 50, canvas.width - 100, canvas.height - 100);
+                
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('Upload an image to begin', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+            
+            // Clear canvas
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Get filter values
+            const grayscale = document.getElementById('grayscale').value;
+            const contrast = document.getElementById('contrast').value;
+            const brightness = document.getElementById('brightness').value;
+            const blur = document.getElementById('blur').value;
+            
+            // Calculate animation values
+            const parallaxStrength = document.getElementById('parallax').value / 100;
+            const zoomSpeed = document.getElementById('zoomSpeed').value / 1000;
+            const time = Date.now() * 0.001;
+            
+            // Parallax offset based on mouse/timeline
+            const offsetX = (mouseX - canvas.width / 2) * parallaxStrength * 0.1;
+            const offsetY = (mouseY - canvas.height / 2) * parallaxStrength * 0.1;
+            
+            // Slow zoom effect
+            const zoom = 1 + (Math.sin(time * 0.5) * 0.05 + progress * zoomSpeed);
+            
+            // Apply filters
+            ctx.filter = `grayscale(${grayscale}%) contrast(${contrast}%) brightness(${brightness}%) blur(${blur}px)`;
+            
+            // Draw image with parallax and zoom
+            const scale = Math.max(canvas.width / currentImage.width, canvas.height / currentImage.height) * zoom;
+            const x = (canvas.width - currentImage.width * scale) / 2 + offsetX;
+            const y = (canvas.height - currentImage.height * scale) / 2 + offsetY;
+            const w = currentImage.width * scale;
+            const h = currentImage.height * scale;
+            
+            ctx.drawImage(currentImage, x, y, w, h);
+            
+            // Reset filter for overlays
+            ctx.filter = 'none';
+            
+            // Vignette effect
+            if (document.getElementById('vignette').checked) {
+                const gradient = ctx.createRadialGradient(
+                    canvas.width / 2, canvas.height / 2, canvas.height * 0.3,
+                    canvas.width / 2, canvas.height / 2, canvas.height * 0.8
+                );
+                gradient.addColorStop(0, 'rgba(0,0,0,0)');
+                gradient.addColorStop(1, 'rgba(0,0,0,0.8)');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            // Film grain overlay
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.02 + Math.random() * 0.02})`;
+            for (let i = 0; i < 100; i++) {
+                const px = Math.random() * canvas.width;
+                const py = Math.random() * canvas.height;
+                ctx.fillRect(px, py, 2, 2);
+            }
+            
+            // Particles
+            if (document.getElementById('particles').checked) {
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+            }
+            
+            // Update progress if playing
+            if (isPlaying) {
+                progress += 0.001;
+                if (progress > 1) progress = 0;
+                document.getElementById('progressFill').style.width = (progress * 100) + '%';
+                document.getElementById('currentTime').textContent = formatTime(progress * 15);
+            }
+        }
+        
+        function animate() {
+            render();
+            animationId = requestAnimationFrame(animate);
+        }
+        animate();
+        
+        // Controls
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            document.getElementById('playBtn').textContent = isPlaying ? '⏸' : '▶';
+        }
+        
+        function resetAnimation() {
+            progress = 0;
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('currentTime').textContent = '00:00';
+        }
+        
+        function seek(e) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            progress = x / rect.width;
+            document.getElementById('progressFill').style.width = (progress * 100) + '%';
+        }
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // Presets
+        function applyPreset(name) {
+            document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const presets = {
+                nf: { gray: 100, cont: 120, bright: 90, blur: 0 },
+                mansion: { gray: 60, cont: 140, bright: 80, blur: 1 },
+                search: { gray: 80, cont: 110, bright: 85, blur: 0.5 },
+                hope: { gray: 40, cont: 100, bright: 95, blur: 0 }
+            };
+            
+            const p = presets[name];
+            document.getElementById('grayscale').value = p.gray;
+            document.getElementById('contrast').value = p.cont;
+            document.getElementById('brightness').value = p.bright;
+            document.getElementById('blur').value = p.blur;
+            
+            updateLabels();
+        }
+        
+        // Update range labels
+        function updateLabels() {
+            document.getElementById('grayVal').textContent = document.getElementById('grayscale').value + '%';
+            document.getElementById('contVal').textContent = document.getElementById('contrast').value + '%';
+            document.getElementById('brightVal').textContent = document.getElementById('brightness').value + '%';
+            document.getElementById('blurVal').textContent = document.getElementById('blur').value + 'px';
+            document.getElementById('parallaxVal').textContent = document.getElementById('parallax').value + '%';
+            document.getElementById('zoomVal').textContent = (document.getElementById('zoomSpeed').value / 10) + 'x';
+        }
+        
+        document.querySelectorAll('input[type="range"]').forEach(input => {
+            input.addEventListener('input', updateLabels);
+        });
+        
+        document.getElementById('particles').addEventListener('change', initParticles);
+        
+        // Mouse tracking for parallax
+        container.addEventListener('mousemove', (e) => {
+            const rect = container.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+        });
+        
+        // Export functions
+        function saveFrame() {
+            if (!currentImage) {
+                alert('Please upload an image first');
+                return;
+            }
+            const link = document.createElement('a');
+            link.download = `nf-style-frame-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function exportVideo() {
+            if (!currentImage) {
+                alert('Please upload an image first');
+                return;
+            }
+            
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.add('active');
+            
+            // Generate sequence of frames
+            const frames = [];
+            const totalFrames = 30; // 1 second at 30fps
+            const originalProgress = progress;
+            
+            let frameCount = 0;
+            
+            function captureFrame() {
+                if (frameCount >= totalFrames) {
+                    overlay.classList.remove('active');
+                    progress = originalProgress;
+                    
+                    // Create download zip of frames (simplified - just downloads first frame as example)
+                    alert(`Generated ${totalFrames} frames. In a full implementation, this would download a ZIP file with all frames numbered sequentially (frame_001.png, frame_002.png, etc.) that you can import into any video editor.`);
+                    
+                    // Actually download the current state as a sample
+                    saveFrame();
+                    return;
+                }
+                
+                progress = frameCount / totalFrames;
+                render();
+                
+                // In a real implementation, we would add to ZIP here
+                // For now, we just simulate the process
+                
+                frameCount++;
+                setTimeout(captureFrame, 50);
+            }
+            
+            captureFrame();
+        }
+        
+        // Initialize
+        updateLabels();
+    </script>
+</body>
+</html>
